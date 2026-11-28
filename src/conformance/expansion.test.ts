@@ -371,6 +371,13 @@ describe("RFC 5545 3.3.10 rule parts and the table", () => {
         "2024-01-26T10:00",
         "2024-02-23T10:00",
       ]);
+      // several numeric BYDAY entries: the 2nd and 4th Monday (as the generator writes them)
+      expect(starts(rule("FREQ=MONTHLY;BYDAY=2MO,4MO;COUNT=4", "DTSTART:20261214T100000Z"))).toEqual([
+        "2026-12-14T10:00",
+        "2026-12-28T10:00",
+        "2027-01-11T10:00",
+        "2027-01-25T10:00",
+      ]);
     },
   );
 

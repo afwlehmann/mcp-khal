@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEventTimes } from "./range.js";
-import { buildIcs, type IcsEventParams, RecurrenceSpec } from "./recurrence.js";
+import { buildIcs, type IcsEventParams, type Recurrence, RecurrenceSpec } from "./recurrence.js";
 import { failure, unfold, unwrap } from "./testlib.js";
 
 /** A timed event on `date` from `start` to `end` (HH:MM) in `zone`. */
@@ -128,6 +128,21 @@ describe("rule shapes", () => {
     const recurrence = { kind: "monthly_weekday", nth: -1, weekday: "wednesday" } as const;
     expect(rrule({ ...on("2026-11-25"), recurrence })).toBe("RRULE:FREQ=MONTHLY;BYDAY=-1WE");
     expect(failure(build({ ...on("2026-11-18"), recurrence }))._tag).toBe("InvalidInput");
+  });
+
+  it("builds a rule with several positions of one weekday and checks the first occurrence", () => {
+    // 2026-12-14 is the 2nd Monday, 2026-12-28 the 4th; 2026-12-07 the 1st
+    const recurrence: Recurrence = { kind: "monthly_weekdays", nths: [2, 4], weekday: "monday" };
+    expect(rrule({ ...on("2026-12-14"), recurrence })).toBe("RRULE:FREQ=MONTHLY;BYDAY=2MO,4MO");
+    expect(rrule({ ...on("2026-12-28"), recurrence })).toBe("RRULE:FREQ=MONTHLY;BYDAY=2MO,4MO");
+    expect(failure(build({ ...on("2026-12-07"), recurrence }))._tag).toBe("InvalidInput");
+    // the last counts as its own position
+    const last: Recurrence = { kind: "monthly_weekdays", nths: [1, -1], weekday: "wednesday" };
+    expect(rrule({ ...on("2026-11-04"), recurrence: last })).toBe("RRULE:FREQ=MONTHLY;BYDAY=1WE,-1WE");
+    // duplicates collapse and the order is canonical
+    const mess: Recurrence = { kind: "monthly_weekdays", nths: [4, 2, 4, -1], weekday: "friday" };
+    // 2026-11-13 is the 2nd Friday, 2026-11-27 the 4th and last
+    expect(rrule({ ...on("2026-11-13"), recurrence: mess })).toBe("RRULE:FREQ=MONTHLY;BYDAY=2FR,4FR,-1FR");
   });
 
   it("checks the nth weekday counted from the start of the month", () => {
@@ -336,7 +351,7 @@ describe("addresses are URIs", () => {
 describe("the input schema has no room for forbidden rule parts", () => {
   const parse = (v: unknown) => RecurrenceSpec.safeParse(v).success;
 
-  it("accepts the five shapes", () => {
+  it("accepts the six shapes", () => {
     expect(parse({ pattern: { kind: "daily" } })).toBe(true);
     expect(
       parse({ pattern: { kind: "weekly", weekdays: ["monday"] }, ending: { kind: "count", count: 2 } }),
@@ -347,6 +362,7 @@ describe("the input schema has no room for forbidden rule parts", () => {
     expect(
       parse({ pattern: { kind: "monthly_weekday", nth: -1, weekday: "friday" }, ending: { kind: "never" } }),
     ).toBe(true);
+    expect(parse({ pattern: { kind: "monthly_weekdays", nths: [2, 4], weekday: "monday" } })).toBe(true);
     expect(parse({ pattern: { kind: "yearly", interval: 2 } })).toBe(true);
   });
 
@@ -367,6 +383,9 @@ describe("the input schema has no room for forbidden rule parts", () => {
 
   it("rejects values outside the ranges", () => {
     expect(parse({ pattern: { kind: "monthly_weekday", nth: 5, weekday: "monday" } })).toBe(false);
+    expect(parse({ pattern: { kind: "monthly_weekdays", nths: [], weekday: "monday" } })).toBe(false);
+    expect(parse({ pattern: { kind: "monthly_weekdays", nths: [5], weekday: "monday" } })).toBe(false);
+    expect(parse({ pattern: { kind: "monthly_weekdays", nths: [2], weekdays: ["monday"] } })).toBe(false);
     expect(parse({ pattern: { kind: "monthly_day", day: 32 } })).toBe(false);
     expect(parse({ pattern: { kind: "daily", interval: 0 } })).toBe(false);
     expect(parse({ pattern: { kind: "weekly", weekdays: [] } })).toBe(false);

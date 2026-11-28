@@ -73,11 +73,12 @@ When a `new_event` call names no `calendar`, the event goes to `defaultCalendar`
 - `{ "kind": "weekly", "interval"?: n, "weekdays": [...] }`
 - `{ "kind": "monthly_day", "interval"?: n, "day": 1-31 }`
 - `{ "kind": "monthly_weekday", "interval"?: n, "nth": 1-4 | -1, "weekday": "..." }`
+- `{ "kind": "monthly_weekdays", "interval"?: n, "nths": [1-4 | -1, ...], "weekday": "..." }`
 - `{ "kind": "yearly", "interval"?: n }`
 
 `ending` is `{ "kind": "never" }`, `{ "kind": "count", "count": n }` or `{ "kind": "until", "date": "YYYY-MM-DD" }`.
 
-Example, every 2nd Wednesday of the month: `{ "pattern": { "kind": "monthly_weekday", "nth": 2, "weekday": "wednesday" } }`.
+Examples: every 2nd Wednesday of the month `{ "pattern": { "kind": "monthly_weekday", "nth": 2, "weekday": "wednesday" } }`; the 2nd and 4th Monday `{ "pattern": { "kind": "monthly_weekdays", "nths": [2, 4], "weekday": "monday" } }` (written as `FREQ=MONTHLY;BYDAY=2MO,4MO`).
 
 Reading expands any RFC 5545 recurrence found in the files, not only these patterns: `RRULE` (including `BYSETPOS`, `BYDAY` and the like), `RDATE`, `EXDATE`, single overrides (`RECURRENCE-ID`) and `RANGE=THISANDFUTURE`. `RDATE;VALUE=PERIOD` and `RANGE=THISANDPRIOR` are not supported and are reported as problems. A series without an end is expanded only as far as the requested range.
 

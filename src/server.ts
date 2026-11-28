@@ -53,7 +53,7 @@ export interface ServerDeps {
 }
 
 export const createServer = (settings: Settings, deps: ServerDeps): McpServer => {
-  const server = new McpServer({ name: "mcp-khal", version: "3.0.0" });
+  const server = new McpServer({ name: "mcp-khal", version: "3.1.0" });
 
   server.tool("list_calendars", "List the configured calendars (names, sorted), one per line.", {}, () =>
     respond(
@@ -91,7 +91,7 @@ export const createServer = (settings: Settings, deps: ServerDeps): McpServer =>
 
   server.tool(
     "new_event",
-    "WRITE OPERATION: this changes the user's calendar. Ask the user for confirmation before calling it (show the summary, time, calendar and any attendees), and never invite attendees without their explicit approval. Create an event by writing a new .ics file into the calendar's directory (the calendar needs a `path` in the server's config). `start` and `end` are ISO: 'YYYY-MM-DD' for an all-day event (`end` is then the last day, inclusive) or 'YYYY-MM-DDTHH:MM' for a timed one; give either `end` or `duration` ('1h', '30m', '1h30m', '2d'), not both. Times are in `timezone` (an IANA name such as 'Europe/Berlin'), by default the server's local zone. With `recurrence` (a series, e.g. every 2nd Wednesday: {pattern:{kind:'monthly_weekday',nth:2,weekday:'wednesday'}}): `start` is the first occurrence and must satisfy the pattern. With `attendees`, an invite is created with ORGANIZER taken from the calendar's configured email (or `organizer`). If the summary contains '/', the result carries a warning: some CalDAV servers have synchronization problems with such titles; pass it on to the user.",
+    "WRITE OPERATION: this changes the user's calendar. Ask the user for confirmation before calling it (show the summary, time, calendar and any attendees), and never invite attendees without their explicit approval. Create an event by writing a new .ics file into the calendar's directory (the calendar needs a `path` in the server's config). `start` and `end` are ISO: 'YYYY-MM-DD' for an all-day event (`end` is then the last day, inclusive) or 'YYYY-MM-DDTHH:MM' for a timed one; give either `end` or `duration` ('1h', '30m', '1h30m', '2d'), not both. Times are in `timezone` (an IANA name such as 'Europe/Berlin'), by default the server's local zone. With `recurrence` (a series, e.g. every 2nd Wednesday: {pattern:{kind:'monthly_weekday',nth:2,weekday:'wednesday'}}, or the 2nd and 4th Monday: {pattern:{kind:'monthly_weekdays',nths:[2,4],weekday:'monday'}}): `start` is the first occurrence and must satisfy the pattern. With `attendees`, an invite is created with ORGANIZER taken from the calendar's configured email (or `organizer`). If the summary contains '/', the result carries a warning: some CalDAV servers have synchronization problems with such titles; pass it on to the user.",
     {
       calendar: z
         .string()

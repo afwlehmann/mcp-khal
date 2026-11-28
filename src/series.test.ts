@@ -204,6 +204,10 @@ describe("rules", () => {
     expect(ruleAllows("FREQ=MONTHLY;BYDAY=2WE", day("2030-10-16"))).toBe(false);
     expect(ruleAllows("FREQ=MONTHLY;BYDAY=-1WE", day("2030-10-30"))).toBe(true);
     expect(ruleAllows("FREQ=MONTHLY;BYDAY=-1WE", day("2030-10-23"))).toBe(false);
+    // October 2030: Mondays 7, 14, 21, 28 (2nd and 4th)
+    expect(ruleAllows("FREQ=MONTHLY;BYDAY=2MO,4MO", day("2030-10-14"))).toBe(true);
+    expect(ruleAllows("FREQ=MONTHLY;BYDAY=2MO,4MO", day("2030-10-28"))).toBe(true);
+    expect(ruleAllows("FREQ=MONTHLY;BYDAY=2MO,4MO", day("2030-10-21"))).toBe(false);
     expect(ruleAllows("FREQ=MONTHLY;BYMONTHDAY=-1", day("2030-10-31"))).toBe(true);
     expect(ruleAllows("FREQ=MONTHLY;BYMONTHDAY=15", day("2030-10-16"))).toBe(false);
     expect(ruleAllows("FREQ=YEARLY;BYMONTH=10", day("2030-10-16"))).toBe(true);

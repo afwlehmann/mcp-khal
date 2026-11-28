@@ -668,6 +668,7 @@ describe("recurrence rules as written", () => {
     { kind: "weekly", interval: 2, weekdays: ["wednesday", "friday"] },
     { kind: "monthly_day", day: 4 },
     { kind: "monthly_weekday", nth: 1, weekday: "wednesday" },
+    { kind: "monthly_weekdays", nths: [1, -1], weekday: "wednesday" },
     { kind: "yearly" },
   ];
   const endings = [
@@ -702,7 +703,7 @@ describe("recurrence rules as written", () => {
     "starts every rule with FREQ, writes each part once and joins the parts with semicolons",
     () => {
       const all = rules();
-      expect(all.length).toBe(36);
+      expect(all.length).toBe(42);
       for (const r of all) {
         const parts = r.value.split(";");
         expect(parts[0]).toMatch(/^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)$/);
@@ -810,6 +811,18 @@ describe("recurrence rules as written", () => {
       "RRULE",
     ).value;
     expect(value).toBe("FREQ=WEEKLY;BYDAY=WE,FR");
+    // several numeric BYDAY entries are one comma-separated list, too
+    // 2026-12-14 is the 2nd Monday, 2026-12-28 the 4th
+    const nth = one(
+      event(
+        make({
+          times: at("2026-12-14", "10:00", "11:00", "UTC"),
+          recurrence: { kind: "monthly_weekdays", nths: [2, 4], weekday: "monday" },
+        }),
+      ),
+      "RRULE",
+    ).value;
+    expect(nth).toBe("FREQ=MONTHLY;BYDAY=2MO,4MO");
   });
 
   itReq(
@@ -835,6 +848,11 @@ describe("recurrence rules as written", () => {
       ).toBe("InvalidInput");
       expect(
         failure(build({ recurrence: { kind: "monthly_weekday", nth: -1, weekday: "wednesday" } }))._tag,
+      ).toBe("InvalidInput");
+      // 2026-11-04 is the 1st Wednesday, not the 2nd or the last
+      expect(
+        failure(build({ recurrence: { kind: "monthly_weekdays", nths: [2, -1], weekday: "wednesday" } }))
+          ._tag,
       ).toBe("InvalidInput");
       expect(make({ recurrence: { kind: "weekly", weekdays: ["monday", "wednesday"] } })).toContain(
         "RRULE:FREQ=WEEKLY;BYDAY=MO,WE\r\n",

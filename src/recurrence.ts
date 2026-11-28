@@ -38,6 +38,16 @@ export const Recurrence = z.discriminatedUnion("kind", [
     nth: Nth.describe("1-4, or -1 for the last"),
     weekday: Weekday,
   }),
+  z.strictObject({
+    kind: z.literal("monthly_weekdays"),
+    interval: Interval,
+    nths: z
+      .array(Nth)
+      .min(1)
+      .max(5)
+      .describe("1st..4th and/or -1 for the last; several positions of one weekday, e.g. [2, 4]"),
+    weekday: Weekday,
+  }),
   z.strictObject({ kind: z.literal("yearly"), interval: Interval }),
 ]);
 export type Recurrence = z.infer<typeof Recurrence>;
@@ -131,6 +141,11 @@ const matchesRule = (r: Recurrence, d: Date): boolean => {
       return d.getUTCDate() === r.day;
     case "monthly_weekday":
       return weekday === r.weekday && (r.nth === -1 ? isLastOfWeekdayInMonth(d) : nthFromStart(d) === r.nth);
+    case "monthly_weekdays":
+      return (
+        weekday === r.weekday &&
+        r.nths.some((n) => (n === -1 ? isLastOfWeekdayInMonth(d) : nthFromStart(d) === n))
+      );
   }
 };
 
@@ -150,6 +165,15 @@ const ruleParts = (r: Recurrence): string[] => {
       return ["FREQ=MONTHLY", ...intervalPart(r.interval), `BYMONTHDAY=${r.day}`];
     case "monthly_weekday":
       return ["FREQ=MONTHLY", ...intervalPart(r.interval), `BYDAY=${r.nth}${BYDAY[r.weekday]}`];
+    case "monthly_weekdays": {
+      // canonical order: the 1st..4th ascending, then the last
+      const nths = [...new Set(r.nths)].sort((a, b) => (a === -1 ? 5 : a) - (b === -1 ? 5 : b));
+      return [
+        "FREQ=MONTHLY",
+        ...intervalPart(r.interval),
+        `BYDAY=${nths.map((n) => `${n}${BYDAY[r.weekday]}`).join(",")}`,
+      ];
+    }
     case "yearly":
       return ["FREQ=YEARLY", ...intervalPart(r.interval)];
   }

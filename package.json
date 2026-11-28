@@ -1,6 +1,6 @@
 {
   "name": "mcp-khal",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "MCP server for reading and changing events in local .ics calendars (vdir)",
   "main": "dist/cli.js",
   "files": [
