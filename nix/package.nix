@@ -24,12 +24,14 @@ buildNpmPackage {
       ../vitest.config.ts
       ../vitest.global-setup.ts
       ../src
+      ../spec
+      ../docs
       ../examples
       ../README.md
     ];
   };
 
-  npmDepsHash = "sha256-Tj7WXRlQmkt9BpjQlSLLkeMEfgBoL/N+bWFiK2KSl9Y=";
+  npmDepsHash = "sha256-DkHtgMS5eqcDuIcUfioKuB67LIPvR+xqh/oeSsAFcs0=";
 
   doCheck = true;
   checkPhase = ''
